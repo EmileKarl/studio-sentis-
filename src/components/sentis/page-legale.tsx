@@ -38,6 +38,7 @@ export function PageLegale({
   libelleSommaire,
   locale,
   enTete,
+  apres,
 }: {
   titre: string;
   chapo: string;
@@ -47,6 +48,13 @@ export function PageLegale({
   locale: string;
   /** Bloc facultatif inséré avant les sections — la fiche d'identité. */
   enTete?: React.ReactNode;
+  /**
+   * Bloc facultatif inséré après la dernière section — aujourd'hui le bouton
+   * qui permet de revenir sur son consentement à la mesure. Il vit ici
+   * plutôt que dans le texte parce que c'est une commande, pas une phrase :
+   * la dernière section l'annonce, celui-ci agit.
+   */
+  apres?: React.ReactNode;
 }) {
   // Fuseau explicite : `LEGAL_MAJ` est une date sans heure, donc interprétée à
   // minuit UTC. Sans ce paramètre, un serveur à Montréal l'afficherait la
@@ -116,6 +124,8 @@ export function PageLegale({
                   </section>
                 ))}
               </div>
+
+              {apres ? <div>{apres}</div> : null}
             </div>
 
             {/* Masqué sous `lg` : sur un téléphone, treize entrées avant le

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { SentisFooter } from "@/components/sentis/footer";
+import { BandeauConsentement } from "@/components/sentis/consentement";
 import { PreNavigation } from "@/components/sentis/pre-navigation";
 import { SentisHeader } from "@/components/sentis/header";
 import { DICT, LOCALES, isLocale } from "@/lib/i18n";
@@ -112,6 +113,10 @@ export default async function SentisLayout({
         {children}
       </main>
       <SentisFooter dict={dict} locale={locale} />
+      {/* Ne rend rien tant qu'aucun identifiant de mesure n'est posé : pas de
+          scripts, pas de bandeau. Demander une permission pour une mesure
+          qui n'existe pas serait pire que de ne rien demander. */}
+      <BandeauConsentement dict={dict} locale={locale} />
     </div>
   );
 }

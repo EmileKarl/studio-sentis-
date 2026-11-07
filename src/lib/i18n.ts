@@ -16,6 +16,24 @@ export function isLocale(value: string): value is Locale {
  */
 export const DICT = {
   fr: {
+    /**
+     * Le bandeau de consentement. Écrit dans la voix du studio, pas en
+     * charabia juridique : un bandeau générique à sept cases est de la
+     * friction, un bandeau honnête et court est encore de la marque.
+     */
+    consentement: {
+      titre: "Mesure d'audience",
+      texte:
+        "Je mesure comment les gens utilisent ce site, pour l'améliorer. Rien n'est vendu, rien n'est partagé. Vous pouvez refuser — le site fonctionne pareil.",
+      lien: "Ce que je mesure, en détail",
+      accepter: "Accepter",
+      refuser: "Refuser",
+      etatAccepte: "Vous avez accepté la mesure d'audience sur ce site.",
+      etatRefuse: "Vous avez refusé la mesure d'audience. Rien n'est chargé.",
+      etatSansChoix: "Vous n'avez pas encore choisi. Rien n'est chargé pour l'instant.",
+      retirer: "Retirer mon consentement",
+      accorder: "Accepter la mesure",
+    },
     meta: {
       title: "Studio Sentis — sites web, applications et identité visuelle à Châteauguay",
       description:
@@ -686,6 +704,19 @@ export const DICT = {
   },
 
   en: {
+    consentement: {
+      titre: "Audience measurement",
+      texte:
+        "I measure how people use this site, to improve it. Nothing is sold, nothing is shared. You can refuse — the site works the same.",
+      lien: "What I measure, in detail",
+      accepter: "Accept",
+      refuser: "Refuse",
+      etatAccepte: "You accepted audience measurement on this site.",
+      etatRefuse: "You refused audience measurement. Nothing is loaded.",
+      etatSansChoix: "You have not chosen yet. Nothing is loaded for now.",
+      retirer: "Withdraw my consent",
+      accorder: "Accept measurement",
+    },
     meta: {
       title: "Studio Sentis — websites, apps and visual identity in Châteauguay",
       description:

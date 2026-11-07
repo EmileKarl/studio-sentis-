@@ -41,6 +41,12 @@ export interface SectionLegale {
   corps: string[];
   /** Puces, quand l'énumération est plus claire que la phrase. */
   liste?: string[];
+  /**
+   * Repère stable, pour les sections que la page remplace selon l'état réel
+   * du site. Un index de tableau aurait suffi jusqu'au jour où quelqu'un
+   * insère une section avant.
+   */
+  cle?: string;
 }
 
 export interface PageLegale {
@@ -69,7 +75,22 @@ export interface TextesLegaux {
     /** Avertissement affiché tant qu'il reste un trou. */
     trouNote: string;
   };
-  confidentialite: PageLegale;
+  confidentialite: PageLegale & {
+    /**
+     * La variante servie quand la mesure d'audience est réellement active.
+     *
+     * La politique ne peut pas être un texte fixe : elle affirme des choses
+     * vérifiables en dix secondes dans l'onglet Réseau, et elle invite à le
+     * faire. Elle doit donc suivre l'état du site, pas l'intention. Tant
+     * qu'aucun identifiant de mesure n'est posé, c'est la version « ce site
+     * ne mesure rien » qui est servie, et elle est vraie.
+     */
+    mesure: {
+      chapo: string;
+      quoi: SectionLegale;
+      retrait: SectionLegale;
+    };
+  };
 }
 
 export const TEXTES_LEGAUX: Record<Locale, TextesLegaux> = {
@@ -156,8 +177,32 @@ export const TEXTES_LEGAUX: Record<Locale, TextesLegaux> = {
       titre: "Politique de confidentialité",
       chapo:
         "Ce site ne mesure rien et ne suit personne. La seule chose qu'il reçoit, c'est le message que vous choisissez de m'envoyer. Voici comment le vérifier, et ce qu'il en advient.",
+      mesure: {
+        chapo:
+          "Ce site mesure comment il est utilisé — et seulement si vous l'avez accepté. Voici exactement quoi, par qui, et comment revenir sur votre choix.",
+        quoi: {
+          titre: "Ce que je mesure, et seulement après votre accord",
+          corps: [
+            "Rien n'est chargé tant que vous n'avez pas accepté. Les scripts de mesure ne sont pas chargés puis bridés : ils ne sont pas chargés du tout. C'est vérifiable sans me croire sur parole — avant votre accord, l'onglet Réseau de votre navigateur ne montre aucune requête vers un service de mesure.",
+            "Si vous acceptez, deux outils se mettent en place :",
+          ],
+          liste: [
+            "Google Analytics, qui compte les visites et les pages consultées, et indique d'où vous venez (une recherche, un lien, une adresse tapée), de quel pays, et avec quel type d'appareil.",
+            "Microsoft Clarity, qui enregistre le déroulement anonyme des visites — mouvements, clics, défilement — pour voir où les gens bloquent. Le contenu des champs de formulaire est masqué : ce que vous tapez n'est pas enregistré.",
+          ],
+        },
+        retrait: {
+          titre: "Revenir sur votre choix",
+          corps: [
+            "Votre choix est gardé sur votre appareil et ne m'est jamais transmis. Savoir qui a refusé serait déjà une mesure, et refuser d'être mesuré ne peut pas créer une donnée sur soi.",
+            "Vous pouvez en changer à tout moment, dans les deux sens, avec le bouton ci-dessous. Retirer votre consentement recharge la page sans les scripts : un script déjà chargé ne se décharge pas, et repartir d'une page qui ne l'a jamais chargé est la seule façon honnête d'arrêter dans l'instant.",
+            "Ces deux services sont exploités par des entreprises établies hors du Québec, et les données y sont traitées. C'est la contrepartie d'outils gratuits, et c'est dit ici plutôt qu'enfoui. Effacer les données de votre navigateur efface aussi votre choix, et la question vous sera reposée.",
+          ],
+        },
+      },
       sections: [
         {
+          cle: "sans-mesure",
           titre: "Ce que ce site ne fait pas",
           corps: [
             "Aucune mesure d'audience, aucun témoin de suivi, aucun pixel de réseau social, aucun réseau publicitaire, aucun profilage. Le site ne sait pas qui le consulte, ni combien de personnes le font.",
@@ -176,7 +221,7 @@ export const TEXTES_LEGAUX: Record<Locale, TextesLegaux> = {
           titre: "Ce que devient votre message",
           corps: [
             "Le formulaire de demande de soumission envoie votre message à un serveur du studio, qui le transmet aussitôt par courriel à ma boîte professionnelle. Il n'est écrit dans aucune base de données : le serveur le relaie et l'oublie. Les seules traces qui subsistent sont le courriel lui-même, dans ma boîte, et les journaux techniques de l'hébergeur, qui ne contiennent pas le contenu de votre message.",
-            "Tant que vous n'avez pas envoyé ce courriel depuis votre logiciel, rien n'a quitté votre appareil et je n'ai connaissance de rien. Ce que vous tapez dans les champs n'est enregistré nulle part entre-temps.",
+            "Tant que vous n'avez pas cliqué sur « Envoyer », rien n'a quitté votre appareil : ce que vous tapez dans les champs reste dans votre navigateur et n'est enregistré nulle part.",
           ],
         },
         {
@@ -352,8 +397,32 @@ export const TEXTES_LEGAUX: Record<Locale, TextesLegaux> = {
       titre: "Privacy policy",
       chapo:
         "This site measures nothing and tracks no one. The only thing it receives is the message you choose to send me. Here is how to check that, and what happens to it.",
+      mesure: {
+        chapo:
+          "This site measures how it is used — and only if you have accepted. Here is exactly what, by whom, and how to change your mind.",
+        quoi: {
+          titre: "What I measure, and only after you agree",
+          corps: [
+            "Nothing is loaded until you accept. The measurement scripts are not loaded and then held back: they are not loaded at all. You do not have to take my word for it — before you agree, your browser's Network tab shows no request to any measurement service.",
+            "If you accept, two tools are set up:",
+          ],
+          liste: [
+            "Google Analytics, which counts visits and pages viewed, and shows where you came from (a search, a link, a typed address), from which country, and on what kind of device.",
+            "Microsoft Clarity, which records anonymous playbacks of visits — movement, clicks, scrolling — to show where people get stuck. Form field content is masked: what you type is not recorded.",
+          ],
+        },
+        retrait: {
+          titre: "Changing your mind",
+          corps: [
+            "Your choice is kept on your device and is never sent to me. Knowing who refused would itself be a measurement, and refusing to be measured cannot create a record about you.",
+            "You can change it at any time, either way, with the button below. Withdrawing reloads the page without the scripts: a script already loaded cannot be unloaded, and starting again from a page that never loaded it is the only honest way to stop right away.",
+            "Both services are run by companies established outside Quebec, and the data is processed there. That is the price of free tools, and it is said here rather than buried. Clearing your browser data also clears your choice, and you will be asked again.",
+          ],
+        },
+      },
       sections: [
         {
+          cle: "sans-mesure",
           titre: "What this site does not do",
           corps: [
             "No analytics, no tracking cookies, no social network pixel, no ad network, no profiling. The site does not know who visits it, or how many people do.",
@@ -372,7 +441,7 @@ export const TEXTES_LEGAUX: Record<Locale, TextesLegaux> = {
           titre: "What happens to your message",
           corps: [
             "The quote request form sends your message to a studio server, which immediately forwards it by email to my professional mailbox. It is written to no database: the server relays it and forgets it. The only traces left are the email itself, in my mailbox, and the host's technical logs, which do not contain the body of your message.",
-            "Until you send that email from your own software, nothing has left your device and I know nothing about it. What you type into the fields is stored nowhere in the meantime.",
+            "Until you press Send, nothing has left your device: what you type into the fields stays in your browser and is stored nowhere.",
           ],
         },
         {
