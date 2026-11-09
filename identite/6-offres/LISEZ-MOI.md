@@ -36,6 +36,28 @@ node scripts/identite/offres.mjs           # les douze images
 node scripts/identite/verifier-offres.mjs  # le contrôle de contraste
 ```
 
+## Ce qui habille la fiche
+
+Quatre interventions, toutes tirées de la marque, aucune couleur étrangère.
+
+- **De l'air entre le cadre et le texte.** La première version laissait 52 px
+  sur une toile de 1080, soit 4,5 % de la largeur : le texte collait au
+  trait. Une marge éditoriale confortable tourne autour de 8 %, d'où 88 px en
+  story, 80 en portrait, 78 en carré. Resserrer la colonne fait aussi
+  descendre le corps d'un cran par l'ajustement automatique — les deux
+  corrections demandées en une.
+- **Un filigrane.** Le symbole agrandi à 58 % de la largeur, sortant par la
+  droite, à 6 % d'opacité. Il remplit le vide du haut sans rien ajouter
+  d'étranger à la marque.
+- **Un numéro d'ordre** en chasse fixe, de 01 à 04, aligné à droite de
+  l'étiquette. Il reprend le marqueur des pages légales du site : c'est un
+  rappel de famille, pas un ornement de plus. Et il dit au lecteur que les
+  quatre fiches forment une série.
+- **Une touche de couleur sur les puces**, et elle seule. Bleu signal sur le
+  fond papier, sa variante sombre sur le fond encre — celle que le site
+  utilise déjà en thème sombre. Sur le fond bleu, aucun bleu ne ressortirait :
+  la puce y reste dans l'encre du texte, à pleine force plutôt qu'atténuée.
+
 ## Ce qui a été mesuré
 
 Le contraste est relevé **dans le PNG rendu**, textes masqués, comme pour
@@ -53,10 +75,16 @@ sens de la norme. Corrigé en les rendant lisibles plutôt qu'en les
 passer au-dessus de 24 px, et opacité de 0,75 à 0,82. Le plus juste est
 maintenant à **4,15:1 pour un seuil de 3**.
 
-## Une erreur attrapée au passage
+## Deux erreurs attrapées au passage
 
 Le garde-fou de lancement direct d'`offres.mjs` comparait avec
 `endsWith("offres.mjs")` — ce que **« verifier-offres.mjs » satisfait
 aussi**. Le vérificateur relançait donc les douze rendus avant de mesurer.
 Comparer les URL complètes est la seule façon exacte, et c'est ce que font
 déjà les autres scripts du dossier.
+
+Et une seconde, que seule l'image révélait : la taille de base était posée
+sur `.haut`, alors que `.bas` en est un **frère**, pas un enfant. Le bloc du
+pied se calculait donc contre les 16 px par défaut du navigateur au lieu des
+47 px du format — il était deux fois trop petit, et rien dans le code ne le
+disait. La base est maintenant sur `.contenu`, qui porte les deux.
