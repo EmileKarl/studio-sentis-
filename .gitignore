@@ -66,3 +66,7 @@ tests/__screenshots__/
 # commande a partir du corpus et du gabarit, qui sont suivis. Ce qui est
 # suivi, ce sont les planches-contact (3,4 Mo pour les 215) et REPONSES.md.
 /identite/5-fiches/png/
+
+# Les douze fiches de services en PNG : 2 Mo regenerables en une commande a
+# partir de scripts/identite/offres.mjs, qui est suivi.
+/identite/6-offres/*.png
