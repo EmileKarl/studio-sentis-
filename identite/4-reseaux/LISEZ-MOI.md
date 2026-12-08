@@ -6,7 +6,8 @@
 | `affiche-whatsapp-papier.png` | Statut WhatsApp, version claire. |
 | `affiche-whatsapp-encre.png` | Statut WhatsApp, version sombre. |
 | `affiche-whatsapp-*-hd.png` | Les mêmes en **2160 × 3840**. Le maître : impression, autres plateformes, archives. |
-| `facebook-banniere-bleu.png` | **Couverture Facebook** — 1702 × 630, à téléverser tel quel. Aussi en `papier` et `encre` |
+| `facebook-compact-bleu.png` | **Couverture Facebook** — 1702 × 630, à téléverser tel quel. Cinq modèles : `compact`, `sobre`, `empile`, `promesse`, `texture`. Trois teintes chacun : `bleu`, `papier`, `encre` |
+| `apercu-mobile-bleu.png` | Les cinq modèles **tels que le téléphone les montre**, recadrés et à l'échelle, le disque blanc marquant la photo de profil. À regarder avant de choisir. Ne pas publier |
 | `facebook-couverture-1640x856.png` | *Ancienne* couverture. Son rapport est 1,92:1 alors que Facebook attend 2,70:1 : elle se faisait donc recadrer. Gardée le temps que `applications.py` soit revu |
 | `linkedin-banniere-1584x396.png` | Bannière LinkedIn |
 | `publication-carree-1080x1080.png` | Publication Facebook, Instagram, LinkedIn |
@@ -19,25 +20,58 @@ Facebook demande **851 × 315**. Le fichier est rendu au double, **1702 × 630**
 parce que la plateforme ré-échantillonne et qu'elle le fait mieux en partant
 d'une image nette.
 
-Deux recadrages mangent l'image, et pas le même morceau :
+Deux recadrages mangent l'image, et pas le même morceau. La première version
+de cette page donnait des chiffres pris en ligne — bande mobile à 75 %,
+contenu dans les 62 % du haut. **Les deux étaient faux**, et c'est pour cela
+que la bannière débordait sur le téléphone. Ils ont été remplacés par une
+mesure prise sur l'aperçu réel du compte :
 
-- **le mobile ne montre que la bande centrale**, environ 640 des 851 px, soit
-  75 % de la largeur. Ce qui déborde n'existe pas sur un téléphone, donc pour
-  la plupart des gens ;
-- **la photo de profil recouvre le bas** : en bas à gauche sur un ordinateur,
-  centrée dans l'application mobile. Le tiers inférieur est perdu des deux
-  côtés à la fois.
+| | |
+|---|---|
+| couverture affichée sur le téléphone | 921 × 560, soit **1,64:1** |
+| image fournie | 851 × 315, soit **2,70:1** |
 
-D'où la règle de cette mise en page : **tout le contenu dans la bande
-centrale, dans la moitié haute.** Le bas ne porte que le fond et l'arc. Le
-filigrane, lui, est posé exprès **hors** de la bande mobile : il occupe la
-largeur que le téléphone ne verra jamais.
+Facebook garde toute la hauteur et rogne les côtés. La part de largeur qui
+survit vaut donc le quotient des deux rapports — `0,370 / 0,608` — soit
+**61 %**, c'est-à-dire **519 px sur 851** et non 640. Dans la même capture, la
+photo de profil commence à **58 %** de la hauteur et occupe 39 % de la largeur
+visible.
 
-Contraste relevé dans l'image rendue : **5,58:1** au pire pour un seuil de
-4,5, soit une marge de +1,08.
+D'où la règle de cette mise en page : **tout le contenu dans les 519 px
+centraux, au-dessus de 52 % de la hauteur.** Le bas ne porte que le fond et
+l'arc. Le filigrane, lui, est posé exprès **hors** de la bande mobile : il
+occupe la largeur que le téléphone ne verra jamais, et son absence sur
+téléphone ne laisse aucun trou puisqu'il n'y était pas.
+
+### Pourquoi réduire le texte ne suffisait pas
+
+Rétrécir la bande **grossit** ce que le téléphone affiche à taille de
+caractère égale, puisque la bande, quelle que soit sa largeur, est étirée sur
+tout l'écran. Pour que le texte paraisse plus petit qu'avant, il fallait donc
+le réduire *davantage* que le rapport `519/640`. C'est ce facteur qui fixe les
+tailles du script, et non le coup d'oeil.
+
+C'est aussi pourquoi le contrôle n'applique pas le seuil de 3:1 réservé au
+gros texte : ce seuil suppose une taille à l'écran, et ici aucun caractère
+n'est gros une fois le dessin étiré sur un téléphone. **4,5:1 partout**, donc,
+ce qui est plus sévère que la lettre de la norme.
+
+### Les cinq modèles
+
+| Modèle | Ce qu'il porte | Quand |
+|---|---|---|
+| `compact` | signature, promesse, adresse | Le plus complet. Si la page doit se vendre toute seule |
+| `sobre` | le symbole et le mot, rien d'autre | Le plus sûr. Rien à lire, rien à rater |
+| `empile` | symbole au-dessus du mot, adresse dessous | Plus posé que `compact`, encore adressé |
+| `promesse` | la phrase en vedette, le mot en surtitre | Si c'est l'offre qui doit accrocher, pas le nom |
+| `texture` | aucun texte | Le profil dit déjà « Karl Ngueyep · Création digitale ». La couverture n'a alors qu'à être belle |
+
+Contraste relevé dans l'image rendue, seuil unique de 4,5 : **4,82:1** au pire
+(le surtitre de `promesse`, en bleu), soit une marge de +0,32.
 
 ```bash
-node scripts/identite/banniere-facebook.mjs
+node scripts/identite/banniere-facebook.mjs   # les 15 bannières
+node scripts/identite/verifier-banniere.mjs   # contraste + aperçus mobiles
 ```
 
 ## Les zones réservées

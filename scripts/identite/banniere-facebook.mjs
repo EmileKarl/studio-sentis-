@@ -1,28 +1,46 @@
 /**
- * La bannière de couverture Facebook.
+ * Les bannières de couverture Facebook.
  *
  *   node scripts/identite/banniere-facebook.mjs
  *
- * ## Les contraintes, qui décident de tout
+ * ## Les contraintes, mesurées et non supposées
  *
- * Facebook demande **851 x 315**. On rend au double, 1702 x 630, parce que
- * la plateforme ré-échantillonne et qu'elle le fait mieux en partant d'une
- * image nette.
+ * Facebook demande **851 x 315**. On rend au double, 1702 x 630, parce que la
+ * plateforme ré-échantillonne et qu'elle le fait mieux en partant d'une image
+ * nette.
  *
- * Deux recadrages mangent l'image, et ils ne mangent pas la même chose :
+ * Deux recadrages mangent l'image. La première version de ce fichier les
+ * avait estimés d'après ce qui se raconte en ligne : bande mobile à 75 % de
+ * la largeur, contenu dans les 62 % du haut. Une capture de l'aperçu réel,
+ * sur le téléphone du propriétaire du compte, a montré que les deux chiffres
+ * étaient faux, et c'est pour cela que la bannière débordait. La mesure, en
+ * proportions de cette capture :
  *
- * - **le mobile ne montre que la bande centrale**, environ 640 des 851 px,
- *   soit 75 % de la largeur. Tout ce qui déborde de cette bande n'existe pas
- *   sur un téléphone, c'est-à-dire pour la majorité des gens ;
- * - **la photo de profil recouvre le bas** : en bas à gauche sur un
- *   ordinateur, centrée sur l'application mobile. Le tiers inférieur est donc
- *   perdu des deux côtés à la fois.
+ *     couverture affichée  921 x 560  -> rapport 1,64:1
+ *     image fournie        851 x 315  -> rapport 2,70:1
  *
- * D'où la règle unique de cette mise en page : **tout le contenu dans la
- * bande centrale, dans la moitié haute.** Le bas ne porte que le fond.
+ * Facebook garde toute la hauteur et rogne les côtés, donc la part de largeur
+ * qui survit vaut le quotient des deux aspects : 0,370 / 0,608 = **0,61**.
+ * Soit **519 px sur 851**, et non 640. Dans la même capture, la photo de
+ * profil commence à **58 %** de la hauteur et occupe 39 % de la largeur
+ * visible, d'où un contenu qui doit tenir au-dessus de **52 %**.
  *
- * Les fichiers `-reperes` montrent les deux recadrages et les deux positions
- * de la photo de profil. Ils servent à vérifier, pas à publier.
+ * Rétrécir la bande *grossit* ce que le téléphone affiche, à taille de
+ * caractère égale : la bande occupe toujours la largeur de l'écran. Pour que
+ * le texte paraisse plus petit qu'avant, il ne suffit donc pas de le réduire,
+ * il faut le réduire davantage que le rapport 519/640. C'est ce facteur qui
+ * fixe les tailles ci-dessous.
+ *
+ * ## Cinq modèles
+ *
+ * `compact`  la signature, la promesse, l'adresse — le plus bavard
+ * `sobre`    le symbole et le mot, rien d'autre
+ * `empile`   le symbole au-dessus du mot, l'adresse en bas
+ * `promesse` la phrase en vedette, le mot en surtitre
+ * `texture`  aucun texte : le profil dit déjà qui c'est
+ *
+ * Les fichiers `-reperes` montrent la bande mobile et les deux positions de
+ * la photo de profil. Ils servent à vérifier, pas à publier.
  */
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
@@ -33,17 +51,86 @@ import { arcSourire, lireSymbole, VARIANTES, RACINE, SITE } from "./gabarit.mjs"
 const SORTIE = join(RACINE, "identite", "4-reseaux");
 
 /** La taille demandée par Facebook, et le facteur de netteté. */
-const L = 851;
-const H = 315;
+export const L = 851;
+export const H = 315;
 const ECHELLE = 2;
 
-/** La bande que le mobile conserve : 640 des 851 px, centrée. */
-const BANDE_MOBILE = 640;
+/** Mesurés sur l'aperçu réel : la bande que le mobile garde, et le plafond. */
+export const BANDE_MOBILE = 519;
+export const PART_UTILE = 0.52;
+
+/** La photo de profil sur mobile, mesurée elle aussi : 39 % de la bande. */
+const PP_MOBILE = Math.round(0.39 * BANDE_MOBILE);
+const PP_MOBILE_HAUT = Math.round(0.58 * H);
 
 const PROMESSE = "Le prix et la date dès le premier échange.";
 
-export const page = (v, reperes) => {
-  const marge = (L - BANDE_MOBILE) / 2;
+const MARGE = (L - BANDE_MOBILE) / 2;
+
+/**
+ * Chaque modèle donne son corps et ses tailles. Les tailles vivent ici et non
+ * dans la feuille commune : c'est la seule chose qui distingue vraiment un
+ * modèle d'un autre, autant qu'elle se lise d'un coup d'oeil.
+ */
+const MODELES = {
+  compact: {
+    style: `
+      .lockup svg{width:30px;height:30px}
+      .mot{font-size:17px;letter-spacing:.2em}
+      .promesse{font-size:11px;margin-top:11px}
+      .adresse{font-size:9px;margin-top:8px;letter-spacing:.24em}`,
+    corps: (v) => `
+      <div class="lockup">${lireSymbole(v.symbole)}<span class="mot">Studio Sentis</span></div>
+      <div class="promesse">${PROMESSE}</div>
+      <div class="adresse">${SITE}</div>`,
+  },
+
+  sobre: {
+    style: `
+      .lockup svg{width:38px;height:38px}
+      .lockup{gap:15px}
+      .mot{font-size:21px;letter-spacing:.22em}`,
+    corps: (v) => `
+      <div class="lockup">${lireSymbole(v.symbole)}<span class="mot">Studio Sentis</span></div>`,
+  },
+
+  empile: {
+    style: `
+      .pile svg{width:46px;height:46px;display:block;margin:0 auto}
+      .mot{font-size:15px;letter-spacing:.3em;margin-top:13px}
+      .adresse{font-size:8.5px;margin-top:9px;letter-spacing:.24em}`,
+    corps: (v) => `
+      <div class="pile">
+        ${lireSymbole(v.symbole)}
+        <div class="mot">Studio Sentis</div>
+      </div>
+      <div class="adresse">${SITE}</div>`,
+  },
+
+  promesse: {
+    style: `
+      .surtitre{font-size:10px;font-weight:700;letter-spacing:.32em;text-transform:uppercase}
+      .promesse{font-size:19px;line-height:1.26;font-weight:500;margin-top:13px;
+                max-width:360px;letter-spacing:-.012em}
+      .adresse{font-size:8.5px;margin-top:13px;letter-spacing:.24em}`,
+    corps: (v) => `
+      <div class="surtitre">Studio Sentis</div>
+      <div class="promesse">${PROMESSE}</div>
+      <div class="adresse">${SITE}</div>`,
+  },
+
+  texture: {
+    style: `
+      .sceau{width:122px;opacity:.26}
+      .sceau svg{width:100%;height:auto;display:block}`,
+    corps: (v) => `<div class="sceau">${lireSymbole(v.symbole)}</div>`,
+  },
+};
+
+export const CLES_MODELES = Object.keys(MODELES);
+
+export const page = (v, cleModele, reperes) => {
+  const m = MODELES[cleModele];
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:#000}
@@ -53,28 +140,31 @@ export const page = (v, reperes) => {
   .grain{position:absolute;inset:0;opacity:.035;mix-blend-mode:overlay;pointer-events:none}
   .arc{position:absolute;inset:0;width:${L}px;height:${H}px;opacity:.16;pointer-events:none}
 
-  /* Le filigrane sort par la droite, hors de la bande mobile : sur un
-     telephone il disparait, ce qui est sans consequence, et sur un ordinateur
-     il occupe la largeur que le mobile ne verra jamais. */
-  .filigrane{position:absolute;top:-28px;right:-52px;width:286px;opacity:.07;pointer-events:none}
+  /* Le filigrane tient entièrement hors de la bande mobile : il habille la
+     largeur que le téléphone ne verra jamais, et sur mobile son absence ne
+     laisse aucun trou puisqu'il n'y était pas. */
+  .filigrane{position:absolute;top:-34px;right:-130px;width:286px;opacity:.07;pointer-events:none}
   .filigrane svg{width:100%;height:auto;display:block}
 
-  /* Tout le contenu dans la bande centrale, dans la moitie haute. */
-  .contenu{position:absolute;top:0;left:${marge}px;width:${BANDE_MOBILE}px;height:${Math.round(H * 0.62)}px;
+  /* La règle unique : tout dans la bande centrale, au-dessus de la part utile. */
+  .contenu{position:absolute;top:0;left:${MARGE}px;width:${BANDE_MOBILE}px;
+           height:${Math.round(H * PART_UTILE)}px;
            display:flex;flex-direction:column;align-items:center;justify-content:center;
            text-align:center}
-  .lockup{display:flex;align-items:center;gap:16px}
-  .lockup svg{width:54px;height:54px;display:block;flex:none}
-  .mot{font-size:31px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
-       white-space:nowrap}
-  .promesse{font-size:17px;line-height:1.3;font-weight:500;margin-top:17px;letter-spacing:-.005em}
-  .adresse{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:${v.sourde};
-           margin-top:11px}
+  .lockup{display:flex;align-items:center;gap:11px}
+  .lockup svg{display:block;flex:none}
+  .mot{font-weight:700;text-transform:uppercase;white-space:nowrap}
+  .promesse{line-height:1.3;font-weight:500}
+  .adresse{text-transform:uppercase;color:${v.sourde}}
+  .surtitre{color:${v.sourde}}
+${m.style}
 
   .repere{position:absolute;pointer-events:none}
-  .bande{top:0;bottom:0;left:${marge}px;width:${BANDE_MOBILE}px;
+  .bande{top:0;bottom:0;left:${MARGE}px;width:${BANDE_MOBILE}px;
          border-left:2px dashed rgba(255,0,0,.65);border-right:2px dashed rgba(255,0,0,.65);
          background:rgba(255,0,0,.05)}
+  .plafond{left:0;right:0;top:${Math.round(H * PART_UTILE)}px;
+           border-top:2px dashed rgba(255,0,0,.45)}
   .pp{border:2px dashed rgba(255,0,0,.7);background:rgba(255,0,0,.18);border-radius:50%}
   .note{position:absolute;font:600 9px/1.2 Inter,sans-serif;color:#d00;letter-spacing:.08em;
         text-transform:uppercase}
@@ -90,22 +180,18 @@ export const page = (v, reperes) => {
   </svg>
   <div class="filigrane">${lireSymbole(v.symbole)}</div>
 
-  <div class="contenu">
-    <div class="lockup">
-      ${lireSymbole(v.symbole)}
-      <span class="mot">Studio Sentis</span>
-    </div>
-    <div class="promesse">${PROMESSE}</div>
-    <div class="adresse">${SITE}</div>
-  </div>
+  <div class="contenu">${m.corps(v)}</div>
 
   ${reperes ? `
     <div class="repere bande"></div>
-    <div class="note" style="left:${marge + 8}px;top:6px">Bande visible sur mobile — 640 px</div>
+    <div class="repere plafond"></div>
+    <div class="note" style="left:${MARGE + 8}px;top:6px">Bande mobile — ${BANDE_MOBILE} px (61 %)</div>
+    <div class="note" style="left:8px;top:${Math.round(H * PART_UTILE) + 6}px">Plafond — 52 % de la hauteur</div>
     <div class="repere pp" style="left:24px;bottom:-34px;width:134px;height:134px"></div>
     <div class="note" style="left:24px;bottom:106px">Photo de profil — ordinateur</div>
-    <div class="repere pp" style="left:${L / 2 - 58}px;bottom:-40px;width:116px;height:116px"></div>
-    <div class="note" style="left:${L / 2 - 58}px;bottom:84px">Photo de profil — mobile</div>
+    <div class="repere pp" style="left:${(L - PP_MOBILE) / 2}px;top:${PP_MOBILE_HAUT}px;
+         width:${PP_MOBILE}px;height:${PP_MOBILE}px"></div>
+    <div class="note" style="left:${(L - PP_MOBILE) / 2}px;top:${PP_MOBILE_HAUT - 14}px">Photo de profil — mobile (mesurée)</div>
   ` : ""}
 </div></body></html>`;
 };
@@ -117,18 +203,23 @@ if (lanceDirectement) await rendre();
 async function rendre() {
   mkdirSync(SORTIE, { recursive: true });
   const nav = await chromium.launch({ executablePath: process.env.CHROME_PATH });
-  for (const v of VARIANTES) {
-    for (const [suffixe, reperes] of [["", false], ["-reperes", true]]) {
-      const p = await nav.newPage({
-        viewport: { width: L, height: H },
-        deviceScaleFactor: reperes ? 1 : ECHELLE,
-      });
-      await p.setContent(page(v, reperes), { waitUntil: "load" });
-      await p.waitForTimeout(160);
-      const nom = `facebook-banniere-${v.cle}${suffixe}.png`;
-      await p.locator(".toile").screenshot({ path: join(SORTIE, nom) });
-      await p.close();
-      console.log(`${nom}  ${L * (reperes ? 1 : ECHELLE)} x ${H * (reperes ? 1 : ECHELLE)}`);
+  for (const cle of CLES_MODELES) {
+    for (const v of VARIANTES) {
+      for (const [suffixe, reperes] of [["", false], ["-reperes", true]]) {
+        // Les repères n'existent que pour un modèle par variante : ils
+        // montrent le cadre, qui ne change pas d'un modèle à l'autre.
+        if (reperes && cle !== "compact") continue;
+        const p = await nav.newPage({
+          viewport: { width: L, height: H },
+          deviceScaleFactor: reperes ? 1 : ECHELLE,
+        });
+        await p.setContent(page(v, cle, reperes), { waitUntil: "load" });
+        await p.waitForTimeout(160);
+        const nom = `facebook-${cle}-${v.cle}${suffixe}.png`;
+        await p.locator(".toile").screenshot({ path: join(SORTIE, nom) });
+        await p.close();
+        console.log(`${nom}  ${L * (reperes ? 1 : ECHELLE)} x ${H * (reperes ? 1 : ECHELLE)}`);
+      }
     }
   }
   await nav.close();
