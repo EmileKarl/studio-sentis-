@@ -6,11 +6,39 @@
 | `affiche-whatsapp-papier.png` | Statut WhatsApp, version claire. |
 | `affiche-whatsapp-encre.png` | Statut WhatsApp, version sombre. |
 | `affiche-whatsapp-*-hd.png` | Les mêmes en **2160 × 3840**. Le maître : impression, autres plateformes, archives. |
-| `facebook-couverture-1640x856.png` | Couverture de page Facebook |
+| `facebook-banniere-bleu.png` | **Couverture Facebook** — 1702 × 630, à téléverser tel quel. Aussi en `papier` et `encre` |
+| `facebook-couverture-1640x856.png` | *Ancienne* couverture. Son rapport est 1,92:1 alors que Facebook attend 2,70:1 : elle se faisait donc recadrer. Gardée le temps que `applications.py` soit revu |
 | `linkedin-banniere-1584x396.png` | Bannière LinkedIn |
 | `publication-carree-1080x1080.png` | Publication Facebook, Instagram, LinkedIn |
 | `publication-portrait-1080x1350.png` | Publication Instagram |
 | `story-1080x1920.png` | Story Instagram, Facebook, TikTok |
+
+## La couverture Facebook, et ses deux recadrages
+
+Facebook demande **851 × 315**. Le fichier est rendu au double, **1702 × 630**,
+parce que la plateforme ré-échantillonne et qu'elle le fait mieux en partant
+d'une image nette.
+
+Deux recadrages mangent l'image, et pas le même morceau :
+
+- **le mobile ne montre que la bande centrale**, environ 640 des 851 px, soit
+  75 % de la largeur. Ce qui déborde n'existe pas sur un téléphone, donc pour
+  la plupart des gens ;
+- **la photo de profil recouvre le bas** : en bas à gauche sur un ordinateur,
+  centrée dans l'application mobile. Le tiers inférieur est perdu des deux
+  côtés à la fois.
+
+D'où la règle de cette mise en page : **tout le contenu dans la bande
+centrale, dans la moitié haute.** Le bas ne porte que le fond et l'arc. Le
+filigrane, lui, est posé exprès **hors** de la bande mobile : il occupe la
+largeur que le téléphone ne verra jamais.
+
+Contraste relevé dans l'image rendue : **5,58:1** au pire pour un seuil de
+4,5, soit une marge de +1,08.
+
+```bash
+node scripts/identite/banniere-facebook.mjs
+```
 
 ## Les zones réservées
 
