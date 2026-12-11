@@ -34,10 +34,18 @@
  * ## Cinq modèles
  *
  * `compact`  la signature, la promesse, l'adresse — le plus bavard
- * `sobre`    le symbole et le mot, rien d'autre
- * `empile`   le symbole au-dessus du mot, l'adresse en bas
- * `promesse` la phrase en vedette, le mot en surtitre
- * `texture`  aucun texte : le profil dit déjà qui c'est
+ * `sobre`    le signe et le mot, rien d'autre
+ * `empile`   le signe au-dessus du mot, l'adresse en bas
+ * `promesse` la phrase en vedette, le signe en surtitre
+ * `signe`    le signe seul : le profil dit déjà le nom juste dessous
+ *
+ * ## Le signe est en plein, et c'est délibéré
+ *
+ * Le symbole de la marque est un tracé : une plume de 2,2 sur une grille de
+ * 40. Réduit à la bannière — une cinquantaine de pixels sur un téléphone —
+ * ce trait tombe sous le pixel et le logo s'efface. Le grossir ne règle rien,
+ * il le rend seulement grand et pâle. C'est une silhouette qu'il faut, d'où
+ * `pastille()` dans le gabarit : la même géométrie, le carré rempli.
  *
  * Les fichiers `-reperes` montrent la bande mobile et les deux positions de
  * la photo de profil. Ils servent à vérifier, pas à publier.
@@ -46,7 +54,7 @@ import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { arcSourire, lireSymbole, VARIANTES, RACINE, SITE } from "./gabarit.mjs";
+import { arcSourire, lireSymbole, pastille, VARIANTES, RACINE, SITE } from "./gabarit.mjs";
 
 const SORTIE = join(RACINE, "identite", "4-reseaux");
 
@@ -75,33 +83,33 @@ const MARGE = (L - BANDE_MOBILE) / 2;
 const MODELES = {
   compact: {
     style: `
-      .lockup svg{width:30px;height:30px}
-      .mot{font-size:17px;letter-spacing:.2em}
-      .promesse{font-size:11px;margin-top:11px}
-      .adresse{font-size:9px;margin-top:8px;letter-spacing:.24em}`,
+      .lockup .sceau{width:30px}
+      .mot{font-size:11.5px;letter-spacing:.19em}
+      .promesse{font-size:9px;margin-top:9px}
+      .adresse{font-size:7.5px;margin-top:7px;letter-spacing:.22em}`,
     corps: (v) => `
-      <div class="lockup">${lireSymbole(v.symbole)}<span class="mot">Studio Sentis</span></div>
+      <div class="lockup"><span class="sceau">${pastille(v.plein)}</span><span class="mot">Studio Sentis</span></div>
       <div class="promesse">${PROMESSE}</div>
       <div class="adresse">${SITE}</div>`,
   },
 
   sobre: {
     style: `
-      .lockup svg{width:38px;height:38px}
-      .lockup{gap:15px}
-      .mot{font-size:21px;letter-spacing:.22em}`,
+      .lockup{gap:12px}
+      .lockup .sceau{width:34px}
+      .mot{font-size:13px;letter-spacing:.21em}`,
     corps: (v) => `
-      <div class="lockup">${lireSymbole(v.symbole)}<span class="mot">Studio Sentis</span></div>`,
+      <div class="lockup"><span class="sceau">${pastille(v.plein)}</span><span class="mot">Studio Sentis</span></div>`,
   },
 
   empile: {
     style: `
-      .pile svg{width:46px;height:46px;display:block;margin:0 auto}
-      .mot{font-size:15px;letter-spacing:.3em;margin-top:13px}
-      .adresse{font-size:8.5px;margin-top:9px;letter-spacing:.24em}`,
+      .pile .sceau{width:44px;margin:0 auto}
+      .mot{font-size:10px;letter-spacing:.3em;margin-top:11px}
+      .adresse{font-size:7px;margin-top:8px;letter-spacing:.22em}`,
     corps: (v) => `
       <div class="pile">
-        ${lireSymbole(v.symbole)}
+        <span class="sceau">${pastille(v.plein)}</span>
         <div class="mot">Studio Sentis</div>
       </div>
       <div class="adresse">${SITE}</div>`,
@@ -109,21 +117,21 @@ const MODELES = {
 
   promesse: {
     style: `
-      .surtitre{font-size:10px;font-weight:700;letter-spacing:.32em;text-transform:uppercase}
-      .promesse{font-size:19px;line-height:1.26;font-weight:500;margin-top:13px;
-                max-width:360px;letter-spacing:-.012em}
-      .adresse{font-size:8.5px;margin-top:13px;letter-spacing:.24em}`,
+      .sceau{width:24px;margin:0 auto}
+      .promesse{font-size:11.5px;line-height:1.34;font-weight:500;margin-top:11px;
+                max-width:212px;letter-spacing:-.006em}
+      .adresse{font-size:7px;margin-top:10px;letter-spacing:.22em}`,
     corps: (v) => `
-      <div class="surtitre">Studio Sentis</div>
+      <span class="sceau">${pastille(v.plein)}</span>
       <div class="promesse">${PROMESSE}</div>
       <div class="adresse">${SITE}</div>`,
   },
 
-  texture: {
-    style: `
-      .sceau{width:122px;opacity:.26}
-      .sceau svg{width:100%;height:auto;display:block}`,
-    corps: (v) => `<div class="sceau">${lireSymbole(v.symbole)}</div>`,
+  // Le signe seul. Le profil affiche déjà « Karl Ngueyep · Création
+  // digitale » juste dessous : la couverture n'a pas à répéter le nom.
+  signe: {
+    style: `.sceau{width:58px}`,
+    corps: (v) => `<span class="sceau">${pastille(v.plein)}</span>`,
   },
 };
 
@@ -151,8 +159,9 @@ export const page = (v, cleModele, reperes) => {
            height:${Math.round(H * PART_UTILE)}px;
            display:flex;flex-direction:column;align-items:center;justify-content:center;
            text-align:center}
-  .lockup{display:flex;align-items:center;gap:11px}
-  .lockup svg{display:block;flex:none}
+  .lockup{display:flex;align-items:center;gap:10px}
+  .sceau{display:block;flex:none}
+  .sceau svg{width:100%;height:auto;display:block}
   .mot{font-weight:700;text-transform:uppercase;white-space:nowrap}
   .promesse{line-height:1.3;font-weight:500}
   .adresse{text-transform:uppercase;color:${v.sourde}}

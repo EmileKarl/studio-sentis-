@@ -6,7 +6,7 @@
 | `affiche-whatsapp-papier.png` | Statut WhatsApp, version claire. |
 | `affiche-whatsapp-encre.png` | Statut WhatsApp, version sombre. |
 | `affiche-whatsapp-*-hd.png` | Les mêmes en **2160 × 3840**. Le maître : impression, autres plateformes, archives. |
-| `facebook-compact-bleu.png` | **Couverture Facebook** — 1702 × 630, à téléverser tel quel. Cinq modèles : `compact`, `sobre`, `empile`, `promesse`, `texture`. Trois teintes chacun : `bleu`, `papier`, `encre` |
+| `facebook-compact-bleu.png` | **Couverture Facebook** — 1702 × 630, à téléverser tel quel. Cinq modèles : `compact`, `sobre`, `empile`, `promesse`, `signe`. Trois teintes chacun : `bleu`, `papier`, `encre` |
 | `apercu-mobile-bleu.png` | Les cinq modèles **tels que le téléphone les montre**, recadrés et à l'échelle, le disque blanc marquant la photo de profil. À regarder avant de choisir. Ne pas publier |
 | `facebook-couverture-1640x856.png` | *Ancienne* couverture. Son rapport est 1,92:1 alors que Facebook attend 2,70:1 : elle se faisait donc recadrer. Gardée le temps que `applications.py` soit revu |
 | `linkedin-banniere-1584x396.png` | Bannière LinkedIn |
@@ -56,18 +56,37 @@ gros texte : ce seuil suppose une taille à l'écran, et ici aucun caractère
 n'est gros une fois le dessin étiré sur un téléphone. **4,5:1 partout**, donc,
 ce qui est plus sévère que la lettre de la norme.
 
+### Le signe est en plein, et c'est délibéré
+
+Le symbole de la marque est un **tracé** : une plume de 2,2 sur une grille de
+40. Réduit à la taille d'une bannière — une cinquantaine de pixels sur un
+téléphone — ce trait tombe sous le pixel et le logo s'efface. C'est ce qui
+s'est produit à la première livraison. Le grossir n'y change rien : il devient
+grand et pâle.
+
+Ce qu'il faut, c'est une **silhouette**. D'où `pastille()` dans le gabarit :
+la même géométrie, le carré rempli au lieu d'être dessiné au trait. Les
+nombres viennent du tracé d'origine et non de l'oeil — le carré y est posé à
+`x = 2,1` sur 35,8 de côté avec une plume de 2,2, donc son bord *extérieur*
+court de 1,0 à 38,0 et son rayon extérieur vaut `11,4 + 1,1`. Le sourire, lui,
+est épaissi de 2,2 à 2,8 : dans une forme pleine, un trait de 2,2 se referme à
+petite taille et le sourire devient une tache.
+
 ### Les cinq modèles
 
-| Modèle | Ce qu'il porte | Quand |
-|---|---|---|
-| `compact` | signature, promesse, adresse | Le plus complet. Si la page doit se vendre toute seule |
-| `sobre` | le symbole et le mot, rien d'autre | Le plus sûr. Rien à lire, rien à rater |
-| `empile` | symbole au-dessus du mot, adresse dessous | Plus posé que `compact`, encore adressé |
-| `promesse` | la phrase en vedette, le mot en surtitre | Si c'est l'offre qui doit accrocher, pas le nom |
-| `texture` | aucun texte | Le profil dit déjà « Karl Ngueyep · Création digitale ». La couverture n'a alors qu'à être belle |
+Largeur occupée dans la bande mobile, mesurée dans le rendu. Pour comparer :
+la version précédente, celle qui était « trop grande », occupait **45,9 %**.
 
-Contraste relevé dans l'image rendue, seuil unique de 4,5 : **4,82:1** au pire
-(le surtitre de `promesse`, en bleu), soit une marge de +0,32.
+| Modèle | Ce qu'il porte | Largeur | Quand |
+|---|---|---|---|
+| `compact` | signe, nom, promesse, adresse | 34 % | Le plus complet. Si la page doit se vendre seule |
+| `sobre` | le signe et le nom | 35 % | Rien à lire, rien à rater |
+| `empile` | signe au-dessus du nom, adresse dessous | **22 %** | Le plus discret des modèles qui parlent encore |
+| `promesse` | la phrase en vedette, le signe en surtitre | 41 % | Si c'est l'offre qui doit accrocher. Le plus large des cinq |
+| `signe` | le signe seul | 11 % | Le profil affiche déjà « Karl Ngueyep · Création digitale » juste dessous : la couverture n'a pas à répéter le nom |
+
+Contraste relevé dans l'image rendue, seuil unique de 4,5 : **5,26:1** au pire
+(l'adresse de `compact`, en bleu), soit une marge de +0,76.
 
 ```bash
 node scripts/identite/banniere-facebook.mjs   # les 15 bannières

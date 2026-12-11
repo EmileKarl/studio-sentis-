@@ -38,6 +38,7 @@ export const VARIANTES = [
     sourde: "rgba(248,245,242,.95)",
     filet: "rgba(248,245,242,.22)",
     symbole: "sentis-symbole-blanc",
+    plein: { fond: "#f8f5f2", trait: "#006eb8" },
   },
   {
     cle: "papier",
@@ -46,6 +47,7 @@ export const VARIANTES = [
     sourde: "#595755",
     filet: "rgba(26,26,26,.16)",
     symbole: "sentis-symbole-couleur",
+    plein: { fond: "#006eb8", trait: "#f8f5f2" },
   },
   {
     cle: "encre",
@@ -54,6 +56,7 @@ export const VARIANTES = [
     sourde: "#9ba0a4",
     filet: "rgba(248,245,242,.14)",
     symbole: "sentis-symbole-couleur-fond-sombre",
+    plein: { fond: "#f8f5f2", trait: "#121314" },
   },
 ];
 
@@ -71,6 +74,30 @@ export const parCle = (cle) => VARIANTES.find((v) => v.cle === cle);
  * Le creux d'une cubique dont les deux poignées sont à la même hauteur vaut
  * les trois quarts de cette hauteur, d'où le 0,75 qui remonte les extrémités.
  */
+/**
+ * Le symbole en plein : la même géométrie que le SVG tracé, mais le carré
+ * rempli au lieu d'être dessiné au trait.
+ *
+ * Pourquoi il existe. Le symbole d'origine est une plume de 2,2 sur une
+ * grille de 40. Réduit à la taille d'une bannière Facebook — une cinquantaine
+ * de pixels sur un téléphone — ce trait tombe sous le pixel et le logo
+ * disparaît. Le grossir ne règle rien : ce qu'il faut, c'est une silhouette.
+ *
+ * Les nombres viennent du tracé et non de l'oeil. Le carré y est posé à
+ * x = 2,1 sur 35,8 de côté, plume de 2,2 : son bord *extérieur* court donc de
+ * 1,0 à 38,0, et son rayon extérieur vaut 11,4 + 1,1 = 12,5. Les reprendre
+ * garantit que la pastille a exactement la silhouette du symbole, et non un
+ * carré arrondi qui lui ressemble.
+ *
+ * Le sourire est épaissi à 2,8 : à l'intérieur d'une forme pleine, un trait
+ * de 2,2 se referme à petite taille et le sourire devient une tache.
+ */
+export const pastille = ({ fond, trait }) => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="38" height="38" rx="12.5" fill="${fond}"/>
+  <path d="M12.8 18.2 C 14.2 25.6, 25.8 25.6, 27.2 18.2" fill="none" stroke="${trait}"
+        stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+
 const RENTREE = 1.4 / 14.4;
 const CHUTE = 7.4 / 14.4;
 export const arcSourire = (largeur, cx, creux) => {
