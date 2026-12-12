@@ -75,6 +75,15 @@ const pliages = () => {
   return n;
 };
 
+/**
+ * 8. La question subsidiaire, qui départage sans tirage au sort.
+ *
+ * Elle existe pour une raison juridique, pas décorative : un tirage parmi les
+ * bonnes réponses réintroduirait le hasard dans un concours qui se veut
+ * d'adresse. Une subsidiaire tranche par l'adresse elle-même.
+ */
+const pixels = () => 1080 * 1920;
+
 /** 7. Un mot de passe de 8 minuscules, un milliard d'essais par seconde. */
 const motDePasse = () => {
   const total = 26 ** 8;
@@ -92,6 +101,7 @@ export const REPONSES = {
   pliages: verifier("pliages", pliages(), 42),
   motDePasse: verifier("mot de passe", mdp.secondes, 208.8),
   motDePasseTotal: verifier("combinaisons", mdp.total, 208_827_064_576),
+  pixels: verifier("pixels", pixels(), 2_073_600),
 };
 
 /** Un nombre à la française : espaces fines insécables tous les trois chiffres. */

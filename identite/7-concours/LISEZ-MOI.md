@@ -10,8 +10,10 @@ en story Instagram, en statut WhatsApp et en story Facebook.
 | `annonce-*.png` | **La veille.** Annonce les sept jours et le lot |
 | `regles-*.png` | Juste après l'annonce, et à réutiliser à mi-parcours |
 | `enigme-1-*.png` … `enigme-7-*.png` | Une par jour, dans l'ordre |
+| `departage-*.png` | Avec la septième énigme. Ne sert qu'aux ex aequo |
 | `derniere-chance-*.png` | Le septième jour, en fin de journée |
 | `gagnant-*.png` | Après le tirage |
+| `REGLEMENT.md` | **À publier sur le site avant la première planche**, et à lier depuis chaque plateforme |
 | `REPONSES.md` | **Pour toi seul.** À ne pas publier avant la fin |
 | `enigme-1-bleu-reperes.png` | Montre les zones que Snapchat recouvre. À vérifier, pas à publier |
 
@@ -67,6 +69,22 @@ Les trois explications du corrigé ont été recalculées elles aussi : 253 pair
 dans un groupe de 23, 204 carrés dans une grille de 8, et 439 805 km au
 quarante-deuxième pli contre 384 400 km jusqu'à la Lune.
 
+## Il n'y a pas de tirage, et c'est volontaire
+
+C'est la décision la moins évidente du dispositif. Un premier jet faisait
+tirer au sort parmi ceux qui avaient les sept bonnes réponses — la mécanique
+la plus naturelle pour une page sociale, et une erreur.
+
+Un tirage **réintroduit le hasard** dans un concours qui se veut d'adresse, et
+le fait retomber sous l'article 206(1)a) du Code criminel, qui vise
+l'attribution d'un bien « par tout mode de tirage », sans condition de
+paiement. C'est exactement ce que la « question d'habileté mathématique » des
+concours commerciaux sert à désamorcer.
+
+En départageant par une **question subsidiaire** — le nombre de pixels de la
+planche, 2 073 600 — le concours reste entièrement d'adresse et la question ne
+se pose plus. `REGLEMENT.md` développe.
+
 ## Comment arbitrer
 
 1. Les réponses arrivent **en privé**, jamais en commentaire — sinon la
@@ -75,8 +93,21 @@ quarante-deuxième pli contre 384 400 km jusqu'à la Lune.
    bout, et c'est tout l'intérêt d'une série.
 3. Note chaque bonne réponse dans un tableur au fur et à mesure. Sept jours,
    c'est long, et la mémoire ne suffira pas.
-4. Le tirage se fait **parmi ceux qui ont les sept**, pas sur la rapidité :
-   la vitesse récompense celui qui était en ligne, pas celui qui a cherché.
+4. Le gagnant est celui qui a **le plus de bonnes réponses**. À égalité, la
+   subsidiaire tranche : le plus proche l'emporte, au-dessus comme en dessous.
+
+## Le lot est affiché sur les planches, et ce n'est pas décoratif
+
+L'article 74.06 de la Loi sur la concurrence impose de divulguer
+« convenablement et loyalement » le nombre et la **valeur approximative** des
+prix, et le Bureau de la concurrence précise que ce n'est pas une divulgation
+convenable que de laisser au public le soin d'aller chercher les précisions.
+La valeur figure donc sur les planches, pas seulement dans le règlement.
+
+Le montant — **4 200 $** — n'est pas inventé : c'est le prix affiché de
+l'offre « Croissance » sur le site, qui est exactement ce qui est donné. Si tu
+changes le lot, change `LOT` dans `scripts/identite/concours.mjs` et refais le
+rendu ; ne retouche jamais une planche à la main.
 
 ## Refaire les planches
 

@@ -12,3 +12,8 @@ charger si l'une d'elles ne tombe pas juste. Ne les recopie pas à la main.
 | 5 | La suite | **312211** | Chaque ligne décrit la précédente à voix haute. 111221 se lit « trois 1, deux 2, un 1 ». |
 | 6 | La Lune | **42** | L'épaisseur double à chaque pli. Au 42ᵉ, elle passe 384 400 km. |
 | 7 | Le mot de passe | **208,8 s** | 26⁸ = 208 827 064 576 combinaisons, soit environ 3 minutes et demie. Toute réponse entre 208 et 209 est acceptée. |
+| — | Question subsidiaire | **2 073 600** | 1080 x 1920. Elle ne sert qu'a departager les ex aequo : le plus proche l'emporte, au-dessus comme en dessous. |
+
+La subsidiaire n'est pas un ornement. Sans elle, departager les ex aequo
+demanderait un tirage au sort, et un tirage reintroduit le hasard dans un
+concours qui se veut d'adresse — voir REGLEMENT.md.

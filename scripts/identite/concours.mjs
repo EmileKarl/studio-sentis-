@@ -39,7 +39,23 @@ const HAUT = 210;
 const BAS = 340;
 const COTE = 60;
 
-const PRIX = "Un site vitrine";
+/**
+ * Le lot, et sa valeur. Les deux sont imposés par l'article 74.06 de la Loi
+ * sur la concurrence : le nombre et la **valeur approximative** des prix
+ * doivent être divulgués « convenablement et loyalement », et le Bureau de la
+ * concurrence précise que ce n'est pas une divulgation convenable que de
+ * laisser au public le soin d'aller chercher les précisions. La valeur figure
+ * donc sur les planches elles-mêmes, pas seulement dans le règlement.
+ *
+ * Le montant n'est pas inventé : c'est le prix affiché de l'offre
+ * « Croissance » sur le site, qui est exactement ce qui est donné.
+ */
+const LOT = {
+  nom: "Un site vitrine",
+  detail: "cinq pages, bilingue",
+  valeur: "4\u202f200\u202f$",
+  delai: "18 jours ouvrables",
+};
 
 /**
  * Les sept énigmes. `reponse` est toujours tirée du module de calcul : aucune
@@ -219,7 +235,7 @@ const pieceEnigme = (e) => ({
       <div class="titre">${enrichir(e.titre)}</div>
       <div class="enonce">${enrichir(e.texte)}</div>
     </div>
-    ${pied(v, `Réponds en privé.\n**${PRIX}** pour qui va au bout.`)}`,
+    ${pied(v, `Réponds en privé.\n**${LOT.nom}**, valeur ${LOT.valeur}.`)}`,
 });
 
 export const PIECES = [
@@ -232,6 +248,9 @@ export const PIECES = [
         <div class="titrage">Sept énigmes.<br><span class="mince">Un site vitrine.</span></div>
         <div class="chapo">Une par jour, de plus en plus dure.<br>
           Réponds en privé${FINE}: la bonne réponse te garde en lice.</div>
+        <div class="lot">Un prix${FINE}: un site vitrine de ${LOT.detail},<br>
+          valeur approximative ${LOT.valeur}, livré en ${LOT.delai}.<br>
+          Aucun achat requis.</div>
       </div>
       ${pied(v, `Ça commence **demain**.`)}`,
   },
@@ -245,24 +264,38 @@ export const PIECES = [
           <div><span>1</span>Une énigme par jour, pendant sept jours.</div>
           <div><span>2</span>Chaque réponse est un nombre. Tu l'envoies en privé.</div>
           <div><span>3</span>Une mauvaise réponse ne t'élimine pas${FINE}: tu peux rattraper une journée manquée jusqu'à la fin.</div>
-          <div><span>4</span>Qui a les sept bonnes réponses entre au tirage.</div>
-          <div><span>5</span>Le gagnant repart avec un site vitrine, conçu et mis en ligne.</div>
+          <div><span>4</span>Le gagnant est celui qui a le plus de bonnes réponses. Il n${"\u2019"}y a pas de tirage.</div>
+          <div><span>5</span>À égalité, la question subsidiaire tranche${FINE}: la réponse la plus proche l${"\u2019"}emporte.</div>
+          <div><span>6</span>Le prix${FINE}: un site vitrine de ${LOT.detail}, valeur approximative ${LOT.valeur}, livré en ${LOT.delai}. Aucun achat requis.</div>
         </div>
       </div>
       ${pied(v, `Le règlement complet est sur **${SITE}**.`)}`,
   },
   ...ENIGMES.map(pieceEnigme),
   {
+    // Elle ne départage que les ex aequo, et elle existe pour éviter le
+    // tirage au sort, pas pour corser le jeu.
+    cle: "departage",
+    creux: 1500,
+    corps: (v) => `
+      <div class="bandeau"><div class="rang">Question subsidiaire</div></div>
+      <div class="haut">
+        <div class="titre">${enrichir("Ne sert qu" + "\u2019" + "en cas d" + "\u2019" + "égalité")}</div>
+        <div class="enonce">${enrichir(`Combien de **pixels** cette image affiche-t-elle${FINE}?`)}</div>
+      </div>
+      ${pied(v, `Envoie ton nombre avec ta septième réponse.`)}`,
+  },
+  {
     cle: "derniere-chance",
     creux: 1500,
     corps: (v) => `
       <div class="bandeau"><div class="rang">Dernier jour</div>${jauge(7)}</div>
       <div class="haut">
-        <div class="titrage">Sept réponses.<br><span class="mince">Une place au tirage.</span></div>
+        <div class="titrage">Sept réponses.<br><span class="mince">Un seul gagnant.</span></div>
         <div class="chapo">Il te manque une journée${FINE}?<br>
           Tu peux encore l'envoyer${FINE}: tout compte jusqu'à ce soir.</div>
       </div>
-      ${pied(v, `**${PRIX}** à gagner.`)}`,
+      ${pied(v, `**${LOT.nom}** à gagner, valeur ${LOT.valeur}.`)}`,
   },
   {
     cle: "gagnant",
@@ -313,6 +346,11 @@ async function rendre() {
     "| # | Énigme | Réponse | Le piège |",
     "|---|---|---|---|",
     ...ENIGMES.map((e) => `| ${e.n} | ${e.titre} | **${e.reponse}** | ${e.piege} |`),
+    `| — | Question subsidiaire | **${nombre(REPONSES.pixels)}** | 1080 x 1920. Elle ne sert qu'a departager les ex aequo : le plus proche l'emporte, au-dessus comme en dessous. |`,
+    "",
+    "La subsidiaire n'est pas un ornement. Sans elle, departager les ex aequo",
+    "demanderait un tirage au sort, et un tirage reintroduit le hasard dans un",
+    "concours qui se veut d'adresse — voir REGLEMENT.md.",
     "",
   ].join("\n");
   writeFileSync(join(SORTIE, "REPONSES.md"), reponses);
